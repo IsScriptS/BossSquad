@@ -1,727 +1,852 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Playerok promo I4S bot</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boss Squad — Семья Moscow RP</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        body {
-            background: linear-gradient(135deg, #0a0a1a, #1a0a2e, #2d1b4e);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            position: relative;
-            overflow-x: hidden;
-        }
+  :root {
+    --yellow: #ffd400;
+    --yellow-2: #ffea00;
+    --black: #0a0a0a;
+    --dark: #121212;
+    --card: #161616;
+  }
 
-        body::before {
-            content: '';
-            position: fixed;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle at 30% 50%, rgba(255, 107, 53, 0.05) 0%, transparent 50%),
-                        radial-gradient(circle at 70% 80%, rgba(255, 215, 0, 0.03) 0%, transparent 50%);
-            animation: floatBG 20s ease-in-out infinite alternate;
-            z-index: 0;
-        }
+  html { scroll-behavior: smooth; }
 
-        @keyframes floatBG {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            100% { transform: translate(2%, -2%) rotate(3deg); }
-        }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--black);
+    color: #eee;
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+  }
 
-        .container {
-            position: relative;
-            z-index: 1;
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 30px;
-            padding: 40px 35px;
-            max-width: 520px;
-            width: 100%;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,212,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,212,0,0.06) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: -2;
+    animation: gridMove 20s linear infinite;
+  }
 
-        .logo {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+  @keyframes gridMove {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 50px 50px, 50px 50px; }
+  }
 
-        .logo-icon {
-            font-size: 48px;
-            display: block;
-            margin-bottom: 8px;
-            animation: pulseIcon 3s ease-in-out infinite;
-        }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,212,0,0.12), transparent 60%);
+    z-index: -1;
+    pointer-events: none;
+  }
 
-        @keyframes pulseIcon {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05) rotate(-3deg); }
-        }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 6vw;
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(10px);
+    background: rgba(10,10,10,0.75);
+    border-bottom: 1px solid rgba(255,212,0,0.25);
+    z-index: 100;
+  }
 
-        .logo h1 {
-            color: #fff;
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            text-shadow: 0 0 40px rgba(255, 107, 53, 0.2);
-        }
+  .logo {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    text-shadow: 0 0 12px rgba(255,212,0,0.7);
+    cursor: default;
+  }
+  .logo span { color: #fff; }
 
-        .logo h1 .highlight {
-            background: linear-gradient(135deg, #ff6b35, #ffd700);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+  nav a, nav button.navlink {
+    color: #ccc;
+    text-decoration: none;
+    margin-left: 26px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: 0.25s;
+    position: relative;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  nav a:hover, nav button.navlink:hover { color: var(--yellow); }
+  nav a::after, nav button.navlink::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: -4px;
+    width: 0; height: 2px;
+    background: var(--yellow);
+    transition: 0.3s;
+  }
+  nav a:hover::after, nav button.navlink:hover::after { width: 100%; }
 
-        .logo .subtitle {
-            color: #6a6a8a;
-            font-size: 13px;
-            margin-top: 4px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            font-weight: 300;
-        }
+  .hero {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+  }
 
-        .logo .badge {
-            display: inline-block;
-            background: rgba(255, 107, 53, 0.15);
-            border: 1px solid rgba(255, 107, 53, 0.2);
-            border-radius: 20px;
-            padding: 4px 16px;
-            font-size: 10px;
-            color: #ff6b35;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 8px;
-            font-weight: 600;
-        }
+  .hero h1 {
+    font-size: clamp(42px, 9vw, 110px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    position: relative;
+    animation: glow 2.5s ease-in-out infinite alternate;
+  }
 
-        .form-group {
-            margin-bottom: 18px;
-        }
+  @keyframes glow {
+    from { text-shadow: 0 0 15px rgba(255,212,0,0.6), 0 0 40px rgba(255,212,0,0.3); }
+    to   { text-shadow: 0 0 25px rgba(255,212,0,0.9), 0 0 70px rgba(255,212,0,0.5); }
+  }
 
-        .form-group label {
-            display: block;
-            color: #b0b0d0;
-            font-size: 13px;
-            margin-bottom: 6px;
-            font-weight: 500;
-            letter-spacing: 0.3px;
-        }
+  .hero h1 .sq {
+    display: inline-block;
+    animation: glitch 3s infinite;
+  }
+  @keyframes glitch {
+    0%, 92%, 100% { transform: translate(0); }
+    93% { transform: translate(-3px, 2px); color: #fff; }
+    95% { transform: translate(3px, -2px); }
+    97% { transform: translate(-2px, -1px); color: var(--yellow-2); }
+  }
 
-        .form-group input {
-            width: 100%;
-            padding: 14px 18px;
-            border: 2px solid rgba(255, 255, 255, 0.06);
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.04);
-            color: #fff;
-            font-size: 16px;
-            transition: all 0.3s ease;
-            outline: none;
-        }
+  .hero p {
+    margin-top: 22px;
+    font-size: clamp(15px, 2vw, 20px);
+    color: #bbb;
+    max-width: 720px;
+    line-height: 1.6;
+  }
 
-        .form-group input:focus {
-            border-color: #ff6b35;
-            background: rgba(255, 107, 53, 0.05);
-            box-shadow: 0 0 30px rgba(255, 107, 53, 0.06);
-        }
+  .hero .btn {
+    margin-top: 40px;
+    padding: 16px 46px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #000;
+    background: var(--yellow);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.3s;
+    box-shadow: 0 0 25px rgba(255,212,0,0.4);
+  }
+  .hero .btn:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 0 45px rgba(255,212,0,0.9);
+  }
 
-        .form-group input::placeholder {
-            color: #4a4a6a;
-        }
+  .ranks {
+    padding: 80px 6vw 100px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
 
-        .form-group input:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+  .section-title {
+    text-align: center;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 900;
+    color: var(--yellow);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+  .section-sub {
+    text-align: center;
+    color: #888;
+    margin-bottom: 55px;
+    font-size: 16px;
+  }
 
-        .btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #ff6b35, #e04400);
-            border: none;
-            border-radius: 16px;
-            color: #fff;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 6px;
-            letter-spacing: 0.5px;
-            position: relative;
-            overflow: hidden;
-        }
+  .rank-card {
+    background: linear-gradient(145deg, #161616, #0e0e0e);
+    border: 1px solid rgba(255,212,0,0.18);
+    border-radius: 22px;
+    padding: 34px;
+    margin-bottom: 38px;
+    position: relative;
+    overflow: hidden;
+    transition: 0.4s;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
 
-        .btn::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
+  .rank-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(255,212,0,0.12), transparent 30%);
+    animation: spin 8s linear infinite;
+    opacity: 0;
+    transition: 0.4s;
+    pointer-events: none;
+  }
+  .rank-card:hover::before { opacity: 1; }
 
-        .btn:hover::after {
-            opacity: 1;
-        }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.3);
-        }
+  .rank-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--yellow);
+    box-shadow: 0 15px 50px rgba(255,212,0,0.25);
+  }
 
-        .btn:active {
-            transform: translateY(0);
-        }
+  .rank-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 26px;
+    position: relative;
+    z-index: 1;
+  }
 
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none !important;
-            box-shadow: none !important;
-        }
+  .rank-name {
+    font-size: clamp(26px, 3.5vw, 40px);
+    font-weight: 900;
+    color: var(--yellow);
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
 
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            margin-top: 10px;
-        }
+  .rank-badge {
+    font-size: 15px;
+    background: rgba(255,212,0,0.15);
+    color: var(--yellow);
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,212,0,0.4);
+    font-weight: 700;
+  }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-        }
+  .rank-price {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 900;
+    color: #fff;
+    background: rgba(255,212,0,0.08);
+    padding: 12px 26px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,212,0,0.3);
+  }
+  .rank-price span { color: var(--yellow); }
 
-        .btn-rofl {
-            background: linear-gradient(135deg, #ffd700, #ff8c00);
-            margin-top: 8px;
-        }
+  .cars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    position: relative;
+    z-index: 1;
+  }
 
-        .btn-rofl:hover {
-            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.3);
-        }
+  .car {
+    background: #0b0b0b;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: 0.35s;
+  }
+  .car:hover {
+    border-color: var(--yellow);
+    transform: scale(1.02);
+  }
 
-        .message {
-            margin-top: 16px;
-            padding: 14px 18px;
-            border-radius: 14px;
-            text-align: center;
-            font-weight: 500;
-            font-size: 14px;
-            display: none;
-            animation: slideIn 0.3s ease;
-        }
+  .car-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    background: #111;
+    transition: 0.5s;
+  }
+  .car:hover .car-img { transform: scale(1.08); }
 
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+  /* Оптимизация для Porsche 918 Spyder (5 ранг) — не обрезаем картинку */
+  .car-img.contain {
+    object-fit: contain;
+    background: #0b0b0b;
+    padding: 8px;
+  }
+  .car:hover .car-img.contain { transform: scale(1.04); }
 
-        .message.success {
-            display: block;
-            background: rgba(46, 213, 115, 0.12);
-            border: 1px solid rgba(46, 213, 115, 0.2);
-            color: #2ed573;
-        }
+  .car-img-wrap { overflow: hidden; position: relative; }
 
-        .message.error {
-            display: block;
-            background: rgba(255, 71, 87, 0.12);
-            border: 1px solid rgba(255, 71, 87, 0.2);
-            color: #ff4757;
-        }
+  .car-info {
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
 
-        .message.info {
-            display: block;
-            background: rgba(54, 164, 235, 0.12);
-            border: 1px solid rgba(54, 164, 235, 0.2);
-            color: #36a4eb;
-        }
+  .car-name { font-weight: 700; font-size: 16px; color: #eee; }
 
-        .message.warning {
-            display: block;
-            background: rgba(255, 215, 0, 0.12);
-            border: 1px solid rgba(255, 215, 0, 0.2);
-            color: #ffd700;
-        }
+  .car-amount {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--yellow);
+    background: rgba(255,212,0,0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
 
-        .message.rofl {
-            display: block;
-            background: rgba(255, 215, 0, 0.15);
-            border: 2px solid #ffd700;
-            color: #ffd700;
-            animation: roflGlow 1.5s ease-in-out infinite;
-        }
+  .contact {
+    padding: 90px 6vw;
+    text-align: center;
+    background: linear-gradient(180deg, transparent, rgba(255,212,0,0.05));
+    border-top: 1px solid rgba(255,212,0,0.15);
+  }
 
-        @keyframes roflGlow {
-            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.1); }
-            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.3); }
-        }
+  .contact h2 {
+    font-size: clamp(28px, 4vw, 44px);
+    color: var(--yellow);
+    font-weight: 900;
+    margin-bottom: 18px;
+  }
 
-        .hidden {
-            display: none !important;
-        }
+  .contact p { color: #aaa; max-width: 600px; margin: 0 auto 34px; line-height: 1.6; }
 
-        .stats {
-            margin-top: 20px;
-            padding-top: 18px;
-            border-top: 1px solid rgba(255, 255, 255, 0.04);
-            display: flex;
-            justify-content: space-between;
-            color: #4a4a6a;
-            font-size: 12px;
-        }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
 
-        .stats span {
-            color: #8a8aaa;
-        }
+  .contact-links a {
+    padding: 14px 30px;
+    border-radius: 40px;
+    text-decoration: none;
+    font-weight: 800;
+    color: #000;
+    background: var(--yellow);
+    transition: 0.3s;
+    box-shadow: 0 0 20px rgba(255,212,0,0.3);
+  }
+  .contact-links a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 40px rgba(255,212,0,0.8);
+  }
 
-        .stats .stat-value {
-            color: #b0b0d0;
-            font-weight: 600;
-        }
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #555;
+    font-size: 14px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  footer b { color: var(--yellow); }
 
-        .stats .stat-value.rofl-count {
-            color: #ffd700;
-        }
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: 0.7s ease;
+  }
+  .reveal.active { opacity: 1; transform: translateY(0); }
 
-        .switch-link {
-            color: #5a5a7a;
-            text-align: center;
-            margin-top: 16px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: color 0.3s;
-            padding: 8px;
-            border-radius: 10px;
-        }
+  /* ===== ПАНЕЛЬ КОНТАКТОВ ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.35s;
+    z-index: 199;
+  }
+  .overlay.open { opacity: 1; visibility: visible; }
 
-        .switch-link:hover {
-            color: #ff6b35;
-            background: rgba(255, 107, 53, 0.05);
-        }
+  .contact-panel {
+    position: fixed;
+    top: 0; right: 0;
+    height: 100%;
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(160deg, #141414, #0a0a0a);
+    border-left: 2px solid var(--yellow);
+    box-shadow: -20px 0 60px rgba(0,0,0,0.8);
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 26px;
+    overflow-y: auto;
+  }
+  .contact-panel.open { transform: translateX(0); }
 
-        .robux-amount {
-            color: #ffd700;
-            font-weight: 700;
-        }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .panel-head h3 {
+    color: var(--yellow);
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  .close-btn {
+    background: rgba(255,212,0,0.1);
+    border: 1px solid rgba(255,212,0,0.4);
+    color: var(--yellow);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-btn:hover { background: var(--yellow); color: #000; transform: rotate(90deg); }
 
-        .spinner {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-right: 8px;
-            vertical-align: middle;
-        }
+  .panel-sub {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+  .panel-label {
+    color: #bbb;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    margin-top: 6px;
+  }
 
-        .footer {
-            text-align: center;
-            margin-top: 20px;
-            color: #3a3a5a;
-            font-size: 11px;
-            letter-spacing: 1px;
-        }
+  .people { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
 
-        .footer span {
-            color: #ff6b35;
-        }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #0e0e0e;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: 0.25s;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    color: #eee;
+  }
+  .person:hover { border-color: rgba(255,212,0,0.5); background: #131313; }
+  .person.selected {
+    border-color: var(--yellow);
+    background: rgba(255,212,0,0.08);
+    box-shadow: 0 0 20px rgba(255,212,0,0.2);
+  }
 
-        .footer .rofl-emoji {
-            color: #ffd700;
-        }
+  .avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--yellow), #b39500);
+    color: #000;
+    font-weight: 900;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
 
-        @media (max-width: 480px) {
-            .container {
-                padding: 28px 20px;
-                border-radius: 24px;
-            }
+  .person-info { display: flex; flex-direction: column; gap: 3px; }
+  .person-name { font-weight: 800; font-size: 16px; }
+  .person-tag { font-size: 13px; color: #888; }
+  .person-tag b { color: var(--yellow); font-weight: 600; }
 
-            .logo h1 {
-                font-size: 22px;
-            }
+  .rank-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
 
-            .logo-icon {
-                font-size: 38px;
-            }
+  .rank-opt {
+    padding: 14px 10px;
+    border-radius: 12px;
+    background: #0e0e0e;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #ddd;
+    cursor: pointer;
+    transition: 0.22s;
+    font-family: inherit;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rank-opt:hover { border-color: rgba(255,212,0,0.5); }
+  .rank-opt.selected {
+    border-color: var(--yellow);
+    background: rgba(255,212,0,0.1);
+    box-shadow: 0 0 18px rgba(255,212,0,0.25);
+  }
+  .rank-opt .ro-rank { font-weight: 900; font-size: 18px; color: var(--yellow); }
+  .rank-opt .ro-price { font-size: 13px; color: #999; }
 
-            .form-group input {
-                padding: 12px 16px;
-                font-size: 15px;
-            }
+  .send-btn {
+    margin-top: auto;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    background: var(--yellow);
+    color: #000;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .send-btn:hover:not(:disabled) {
+    box-shadow: 0 0 35px rgba(255,212,0,0.7);
+    transform: translateY(-2px);
+  }
+  .send-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
 
-            .btn {
-                padding: 14px;
-                font-size: 16px;
-            }
+  .send-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+    margin-top: 12px;
+    min-height: 16px;
+  }
 
-            .stats {
-                flex-direction: column;
-                gap: 4px;
-                text-align: center;
-            }
-        }
-    </style>
+  @media (max-width: 700px) {
+    header { padding: 16px 20px; }
+    nav a, nav button.navlink { margin-left: 14px; font-size: 13px; }
+    .rank-card { padding: 22px; }
+    .rank-head { flex-direction: column; align-items: flex-start; }
+    .contact-panel { max-width: 100%; }
+  }
+</style>
 </head>
 <body>
 
-    <div class="container" id="app">
-        <!-- ========== РЕГИСТРАЦИЯ ========== -->
-        <div id="registerPage">
-            <div class="logo">
-                <span class="logo-icon">🤖</span>
-                <h1><span class="highlight">Playerok</span> promo<br>I4S bot</h1>
-                <div class="subtitle">Активируй промокоды</div>
-                <div class="badge">⚡ Работает 24/7</div>
-            </div>
+<header>
+  <div class="logo">BOSS<span> SQUAD</span></div>
+  <nav>
+    <a href="#ranks">Ранги</a>
+    <button class="navlink" id="openContacts">Контакты</button>
+  </nav>
+</header>
 
-            <div class="form-group">
-                <label>👤 Ник в Roblox</label>
-                <input type="text" id="robloxUsername" placeholder="@YourNickname" maxlength="30" autocomplete="off" />
-            </div>
+<section class="hero">
+  <h1>BOSS <span class="sq">SQUAD</span></h1>
+  <p>Добро пожаловать в нашу семью на сервере <b style="color:var(--yellow)">Moscow RP</b>.
+     Прокачай свой статус — покупай ранги, получай эксклюзивные машины и стань частью элиты.</p>
+  <a href="#ranks" class="btn">СМОТРЕТЬ РАНГИ ↓</a>
+</section>
 
-            <button class="btn" id="registerBtn">🚀 Начать активацию</button>
+<section class="ranks" id="ranks">
+  <h2 class="section-title">РАНГИ СЕМЬИ</h2>
+  <p class="section-sub">Выбери свой уровень и забери тачку мечты</p>
 
-            <div id="registerMessage" class="message"></div>
-
-            <div class="footer">
-                <span>●</span> I4S bot <span>●</span> 2026 <span class="rofl-emoji">😂</span>
-            </div>
-        </div>
-
-        <!-- ========== ОСНОВНАЯ СТРАНИЦА ========== -->
-        <div id="mainPage" class="hidden">
-            <div class="logo">
-                <span class="logo-icon">🎯</span>
-                <h1><span class="highlight">Playerok</span> promo</h1>
-                <div class="subtitle">Введи промокод</div>
-                <div class="badge" style="background: rgba(46, 213, 115, 0.1); border-color: rgba(46, 213, 115, 0.2); color: #2ed573;">
-                    👋 Привет, <span id="displayUsername" style="color: #ffd700;">@user</span>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>🔑 Промокод</label>
-                <input type="text" id="promoInput" placeholder="Введи код..." autocomplete="off" />
-            </div>
-
-            <button class="btn" id="checkPromoBtn">✅ Проверить</button>
-            <button class="btn btn-rofl" id="roflButton">😂 ROFL-код одним кликом!</button>
-
-            <div id="promoMessage" class="message"></div>
-
-            <button class="btn btn-secondary" id="logoutBtn">🚪 Сменить ник</button>
-
-            <div class="stats">
-                <span>💎 Доступно: <span class="stat-value" id="promoCount">6</span></span>
-                <span>📊 Проверок: <span class="stat-value" id="totalChecks">0</span></span>
-                <span>🏆 Использовано: <span class="stat-value" id="usedCount">0</span></span>
-                <span>😂 ROFL: <span class="stat-value rofl-count" id="roflCount">0</span></span>
-            </div>
-
-            <div class="footer">
-                <span>●</span> I4S bot v2.0 <span>●</span> <span class="rofl-emoji">🤣</span>
-            </div>
-        </div>
+  <!-- 5 РАНГ -->
+  <div class="rank-card reveal">
+    <div class="rank-head">
+      <div class="rank-name"><span class="rank-badge">TOP</span> 5 РАНГ</div>
+      <div class="rank-price">Цена: <span>200кк</span></div>
     </div>
+    <div class="cars">
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img contain" src="https://s6.iimage.su/s/04/th_gRUgytKxdEB3zdiInE1Lz09tD6bLHBMs0iSBtF6Uq.png" alt="Porsche 918 Spyder">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Porsche 918 Spyder</span>
+          <span class="car-amount">1 / 2</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <script>
-        // ============================================
-        // ДАННЫЕ: ПРОМОКОДЫ (включая ROFL)
-        // ============================================
-        const VALID_CODES = [
-            { code: "Sa83nvjv94rb4jc8xhd", robux: 200 },
-            { code: "Syrbqn_vurb4m12417vn", robux: 100 },
-            { code: "Ajgnrteo4j3n2h5bcjth5bfk", robux: 300 },
-            { code: "SyrbSGFGHru48ghv", robux: 400 },
-            { code: "Shtbvl[';gbjguthgbf(@*478", robux: 500 },
-            // 🎉 ROFL-КОД
-            { code: "ROFLTEST127S4h8fn", robux: 10, isRofl: true }
-        ];
+  <!-- 4 РАНГ -->
+  <div class="rank-card reveal">
+    <div class="rank-head">
+      <div class="rank-name"><span class="rank-badge">ELITE</span> 4 РАНГ</div>
+      <div class="rank-price">Цена: <span>150кк</span></div>
+    </div>
+    <div class="cars">
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img" src="https://s6.iimage.su/s/04/th_ggm5AgUxfzuiUfHOIzNTM1tDZQOsYfjzRczuvQu9a.png" alt="Aston Martin Valkyrie">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Aston Martin Valkyrie</span>
+          <span class="car-amount">1 / 3</span>
+        </div>
+      </div>
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img" src="https://s6.iimage.su/s/04/th_gOR2bWKxcNwDFgyiaWyPehUlbPcs090zoqByeHvjm.png" alt="Honda NSX">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Honda NSX</span>
+          <span class="car-amount">1 / 3</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        // ============================================
-        // СОСТОЯНИЕ
-        // ============================================
-        let currentUser = null;
-        let totalChecks = 0;
-        let usedCodes = [];
-        let roflUsedCount = 0;
+  <!-- 3 РАНГ -->
+  <div class="rank-card reveal">
+    <div class="rank-head">
+      <div class="rank-name"><span class="rank-badge">PRO</span> 3 РАНГ</div>
+      <div class="rank-price">Цена: <span>70кк</span></div>
+    </div>
+    <div class="cars">
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img" src="https://s6.iimage.su/s/04/gwPC5nJxIdz4qnfM0RwWw81fwFaV23pgrsu9cHZfv.png" alt="Ferrari 599XX">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Ferrari 599XX</span>
+          <span class="car-amount">1 / 4</span>
+        </div>
+      </div>
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img" src="https://s6.iimage.su/s/04/gW4yPLKx4Um719047bDgMRIfvKzTyp4d7rhL3e26j.png" alt="Spyker C8">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Spyker C8</span>
+          <span class="car-amount">1 / 4</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        // ============================================
-        // DOM-ЭЛЕМЕНТЫ
-        // ============================================
-        const registerPage = document.getElementById('registerPage');
-        const mainPage = document.getElementById('mainPage');
-        const robloxInput = document.getElementById('robloxUsername');
-        const registerBtn = document.getElementById('registerBtn');
-        const registerMessage = document.getElementById('registerMessage');
+  <!-- 2 РАНГ -->
+  <div class="rank-card reveal">
+    <div class="rank-head">
+      <div class="rank-name"><span class="rank-badge">START</span> 2 РАНГ</div>
+      <div class="rank-price">Цена: <span>40кк</span></div>
+    </div>
+    <div class="cars">
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img" src="https://s6.iimage.su/s/04/th_gFO2qgTxhClXcawFFHaMT24ULSbFzYyFgK2CpcqhG.png" alt="Lamborghini Gallardo">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Lamborghini Gallardo</span>
+          <span class="car-amount">1 / 5</span>
+        </div>
+      </div>
+      <div class="car">
+        <div class="car-img-wrap">
+          <img class="car-img" src="https://s6.iimage.su/s/04/th_gVNCrmBxE5a4fuRHpnOdWrQCbpo4lnqWqRyo9fhds.png" alt="Lamborghini Centenario">
+        </div>
+        <div class="car-info">
+          <span class="car-name">Lamborghini Centenario</span>
+          <span class="car-amount">1 / 5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        const displayUsername = document.getElementById('displayUsername');
-        const promoInput = document.getElementById('promoInput');
-        const checkPromoBtn = document.getElementById('checkPromoBtn');
-        const promoMessage = document.getElementById('promoMessage');
-        const logoutBtn = document.getElementById('logoutBtn');
-        const promoCountSpan = document.getElementById('promoCount');
-        const totalChecksSpan = document.getElementById('totalChecks');
-        const usedCountSpan = document.getElementById('usedCount');
-        const roflCountSpan = document.getElementById('roflCount');
-        const roflButton = document.getElementById('roflButton');
+<section class="contact" id="contact">
+  <h2>ХОЧЕШЬ В СЕМЬЮ?</h2>
+  <p>Открой панель контактов, выбери человека и ранг — мы откроем Discord в браузере, а текст сообщения скопируется, чтобы ты вставил его одним движением.</p>
+  <div class="contact-links">
+    <a href="#" onclick="openPanel(); return false;">Открыть панель</a>
+  </div>
+</section>
 
-        // ============================================
-        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-        // ============================================
+<footer>
+  © 2025 <b>BOSS SQUAD</b> — Семья на сервере Moscow RP. Все права защищены.
+</footer>
 
-        function showMessage(element, text, type = 'info') {
-            element.textContent = text;
-            element.className = `message ${type}`;
-            element.style.display = 'block';
-        }
+<div class="overlay" id="overlay"></div>
 
-        function hideMessage(element) {
-            element.style.display = 'none';
-            element.className = 'message';
-        }
+<aside class="contact-panel" id="contactPanel" aria-hidden="true">
+  <div class="panel-head">
+    <h3>КОНТАКТЫ</h3>
+    <button class="close-btn" id="closePanel" aria-label="Закрыть">✕</button>
+  </div>
+  <p class="panel-sub">Выбери, кому написать, и какой ранг хочешь купить. Мы откроем Discord в браузере и скопируем готовое сообщение.</p>
 
-        function isValidUsername(name) {
-            return /^@[a-zA-Z0-9_]{3,29}$/.test(name);
-        }
+  <div class="panel-label">1. Кому написать</div>
+  <div class="people" id="peopleList">
+    <button class="person" data-user="roma09421" data-name="Branckes">
+      <div class="avatar">B</div>
+      <div class="person-info">
+        <span class="person-name">Branckes</span>
+        <span class="person-tag">Discord: <b>roma09421</b></span>
+      </div>
+    </button>
+  </div>
 
-        function sendEmail(username, robuxAmount, isRofl = false) {
-            const emoji = isRofl ? '😂 ROFL' : '💰';
-            console.log(`📧 ПИСЬМО ОТПРАВЛЕНО (Playerok I4S bot):
-            ──────────────────────────
-            Кому: (ваша почта)
-            Тема: Активация промокода I4S ${isRofl ? '🎉 ROFL' : ''}
-            ──────────────────────────
-            Пользователь: ${username}
-            ${emoji} Получено Robux: ${robuxAmount}
-            ${isRofl ? '🎭 ТИП: ROFL-ПРОМОКОД!' : ''}
-            Дата: ${new Date().toLocaleString()}
-            ──────────────────────────`);
-        }
+  <div class="panel-label">2. Какой ранг покупаешь</div>
+  <div class="rank-options" id="rankOptions">
+    <button class="rank-opt" data-rank="5" data-price="200кк">
+      <span class="ro-rank">5 РАНГ</span>
+      <span class="ro-price">200кк</span>
+    </button>
+    <button class="rank-opt" data-rank="4" data-price="150кк">
+      <span class="ro-rank">4 РАНГ</span>
+      <span class="ro-price">150кк</span>
+    </button>
+    <button class="rank-opt" data-rank="3" data-price="70кк">
+      <span class="ro-rank">3 РАНГ</span>
+      <span class="ro-price">70кк</span>
+    </button>
+    <button class="rank-opt" data-rank="2" data-price="40кк">
+      <span class="ro-rank">2 РАНГ</span>
+      <span class="ro-price">40кк</span>
+    </button>
+  </div>
 
-        function updateStats() {
-            const available = VALID_CODES.length - usedCodes.length;
-            promoCountSpan.textContent = available;
-            totalChecksSpan.textContent = totalChecks;
-            usedCountSpan.textContent = usedCodes.length;
-            roflCountSpan.textContent = roflUsedCount;
+  <button class="send-btn" id="sendBtn" disabled>
+    <span>Открыть Discord</span>
+  </button>
+  <div class="send-hint" id="sendHint">Выбери человека и ранг</div>
+</aside>
 
-            if (available === 0) {
-                promoCountSpan.style.color = '#ff4757';
-            } else {
-                promoCountSpan.style.color = '#b0b0d0';
-            }
-        }
+<script>
+  /* Появление карточек */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('active'), i * 100);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-        // Основная логика проверки промокода
-        function processPromoCode(promo, isRoflAuto = false) {
-            if (!currentUser) {
-                showMessage(promoMessage, '⚠️ Сначала зарегистрируйтесь!', 'error');
-                return false;
-            }
+  /* Панель */
+  const overlay = document.getElementById('overlay');
+  const panel = document.getElementById('contactPanel');
+  const openBtn = document.getElementById('openContacts');
+  const closeBtn = document.getElementById('closePanel');
+  const sendBtn = document.getElementById('sendBtn');
+  const sendHint = document.getElementById('sendHint');
 
-            if (!promo) {
-                showMessage(promoMessage, '⚠️ Введите промокод', 'error');
-                return false;
-            }
+  let selectedUser = null;
+  let selectedRank = null;
 
-            // Проверяем, не использовал ли этот пользователь уже этот код
-            if (currentUser.usedCodes.includes(promo)) {
-                showMessage(promoMessage, '❌ Вы уже активировали этот промокод!', 'error');
-                return false;
-            }
+  function openPanel() {
+    panel.classList.add('open');
+    overlay.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePanel() {
+    panel.classList.remove('open');
+    overlay.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
 
-            // Ищем код
-            const found = VALID_CODES.find(item => item.code === promo);
+  openBtn.addEventListener('click', openPanel);
+  closeBtn.addEventListener('click', closePanel);
+  overlay.addEventListener('click', closePanel);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
 
-            if (found) {
-                // Проверяем, не использован ли код глобально
-                if (usedCodes.includes(promo)) {
-                    showMessage(promoMessage, '❌ Этот промокод уже использован другим пользователем!', 'error');
-                    return false;
-                }
+  /* Выбор человека */
+  document.querySelectorAll('.person').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.person').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedUser = { user: btn.dataset.user, name: btn.dataset.name };
+      updateSendState();
+    });
+  });
 
-                // ✅ Успех
-                const robuxAmount = found.robux;
-                const isRofl = found.isRofl || false;
+  /* Выбор ранга */
+  document.querySelectorAll('.rank-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rank-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedRank = { rank: btn.dataset.rank, price: btn.dataset.price };
+      updateSendState();
+    });
+  });
 
-                usedCodes.push(promo);
-                currentUser.usedCodes.push(promo);
-                totalChecks++;
+  function updateSendState() {
+    if (selectedUser && selectedRank) {
+      sendBtn.disabled = false;
+      sendHint.textContent = `Готово: напишем ${selectedUser.name} про ${selectedRank.rank} ранг (${selectedRank.price})`;
+    } else if (!selectedUser && selectedRank) {
+      sendBtn.disabled = true;
+      sendHint.textContent = 'Осталось выбрать человека';
+    } else if (selectedUser && !selectedRank) {
+      sendBtn.disabled = true;
+      sendHint.textContent = 'Осталось выбрать ранг';
+    } else {
+      sendBtn.disabled = true;
+      sendHint.textContent = 'Выбери человека и ранг';
+    }
+  }
 
-                if (isRofl) {
-                    roflUsedCount++;
-                }
+  /* Открытие Discord в браузере + копирование сообщения */
+  sendBtn.addEventListener('click', () => {
+    if (!selectedUser || !selectedRank) return;
 
-                // Отправляем письмо
-                sendEmail(currentUser.username, robuxAmount, isRofl);
+    const message = `Привет, ${selectedUser.name}! Хочу купить ${selectedRank.rank} ранг в семье Boss Squad за ${selectedRank.price}.`;
 
-                // Показываем сообщение
-                if (isRofl) {
-                    showMessage(promoMessage,
-                        `😂 ROFL-КОД АКТИВИРОВАН! ${robuxAmount} Robux поступят на баланс в течение 10-60 минут. ХА-ХА! 🤣`,
-                        'rofl'
-                    );
-                } else {
-                    showMessage(promoMessage,
-                        `🎉 Промокод активирован! ${robuxAmount} Robux поступят на баланс в течение 10-60 минут.`,
-                        'success'
-                    );
-                }
+    // Копируем текст в буфер
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(message).catch(() => {});
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = message;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+    }
 
-                updateStats();
-                if (!isRoflAuto) {
-                    promoInput.value = '';
-                }
+    // Открываем чат в браузере (веб-версия Discord)
+    // https://discord.com/users/<id> — открывает профиль; для чата нужен ID пользователя (число).
+    // Так как у нас только username roma09421, открываем поиск/профиль.
+    const webUrl = `https://discord.com/users/roma09421`;
+    window.open(webUrl, '_blank', 'noopener');
 
-                // Автоматически скрыть сообщение через 10 секунд
-                setTimeout(() => {
-                    if (promoMessage.className.includes('success') || promoMessage.className.includes('rofl')) {
-                        hideMessage(promoMessage);
-                    }
-                }, 10000);
-
-                return true;
-
-            } else {
-                // ❌ Неверный код
-                totalChecks++;
-                showMessage(promoMessage, '❌ Неверный промокод! Попробуйте снова.', 'error');
-                updateStats();
-                if (!isRoflAuto) {
-                    promoInput.value = '';
-                }
-                return false;
-            }
-        }
-
-        // ============================================
-        // РЕГИСТРАЦИЯ
-        // ============================================
-        registerBtn.addEventListener('click', function() {
-            const username = robloxInput.value.trim();
-
-            if (!username) {
-                showMessage(registerMessage, '⚠️ Введите ник в Roblox', 'error');
-                return;
-            }
-
-            if (!isValidUsername(username)) {
-                showMessage(registerMessage, '❌ Ник должен начинаться с @ (3-29 символов: буквы, цифры, _)', 'error');
-                return;
-            }
-
-            currentUser = {
-                username: username,
-                usedCodes: []
-            };
-
-            registerPage.classList.add('hidden');
-            mainPage.classList.remove('hidden');
-            displayUsername.textContent = username;
-            hideMessage(registerMessage);
-            robloxInput.value = '';
-
-            updateStats();
-            showMessage(promoMessage, `👋 Добро пожаловать, ${username}! Введи промокод или жми ROFL-кнопку!`, 'info');
-        });
-
-        // ============================================
-        // ПРОВЕРКА ПРОМОКОДА (обычная)
-        // ============================================
-        checkPromoBtn.addEventListener('click', function() {
-            const promo = promoInput.value.trim();
-            processPromoCode(promo, false);
-        });
-
-        // ============================================
-        // ROFL-КНОПКА (автоматическая вставка ROFL-кода)
-        // ============================================
-        roflButton.addEventListener('click', function() {
-            const roflCode = "ROFLTEST127S4h8fn";
-            
-            // Проверяем, не использован ли ROFL-код уже
-            if (usedCodes.includes(roflCode)) {
-                showMessage(promoMessage, '😂 ROFL-код уже кто-то использовал! Смешно, но больше не работает! 🤣', 'warning');
-                return;
-            }
-
-            if (currentUser && currentUser.usedCodes.includes(roflCode)) {
-                showMessage(promoMessage, '😂 Ты уже активировал ROFL-код! Хватит смеяться! 🤣', 'warning');
-                return;
-            }
-
-            // Автоматически вставляем и активируем ROFL-код
-            promoInput.value = roflCode;
-            processPromoCode(roflCode, true);
-            promoInput.value = '';
-        });
-
-        // ============================================
-        // ВЫХОД
-        // ============================================
-        logoutBtn.addEventListener('click', function() {
-            currentUser = null;
-            registerPage.classList.remove('hidden');
-            mainPage.classList.add('hidden');
-            hideMessage(registerMessage);
-            hideMessage(promoMessage);
-            promoInput.value = '';
-            robloxInput.value = '';
-            showMessage(registerMessage, '👋 Вы вышли. Введите новый ник.', 'info');
-        });
-
-        // ============================================
-        // ENTER
-        // ============================================
-        robloxInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') registerBtn.click();
-        });
-
-        promoInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') checkPromoBtn.click();
-        });
-
-        // ============================================
-        // ИНИЦИАЛИЗАЦИЯ
-        // ============================================
-        updateStats();
-        console.log('🤖 Playerok promo I4S bot загружен!');
-        console.log('📋 Промокодов:', VALID_CODES.length);
-        console.log('😂 ROFL-код: ROFLTEST127S4h8fn (10 Robux)');
-    </script>
+    sendHint.textContent = '✅ Discord открыт в браузере. Сообщение скопировано — вставь (Ctrl+V) и нажми «Отправить»!';
+  });
+</script>
 
 </body>
 </html>
