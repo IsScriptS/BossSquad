@@ -290,7 +290,6 @@
   }
   .car:hover .car-img { transform: scale(1.08); }
 
-  /* Оптимизация для Porsche 918 Spyder (5 ранг) — не обрезаем картинку */
   .car-img.contain {
     object-fit: contain;
     background: #0b0b0b;
@@ -552,12 +551,121 @@
     min-height: 16px;
   }
 
+  /* ===== МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ===== */
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .confirm-overlay.open { opacity: 1; visibility: visible; }
+
+  .confirm-box {
+    background: linear-gradient(160deg, #181818, #0c0c0c);
+    border: 2px solid var(--yellow);
+    border-radius: 22px;
+    padding: 36px 30px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(255,212,0,0.3);
+    transform: scale(0.85);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    text-align: center;
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+
+  .confirm-icon {
+    font-size: 46px;
+    margin-bottom: 12px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  .confirm-box h3 {
+    color: var(--yellow);
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .confirm-box p {
+    color: #ccc;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .confirm-detail {
+    background: rgba(255,212,0,0.08);
+    border: 1px solid rgba(255,212,0,0.3);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 18px 0;
+    font-size: 15px;
+    color: #eee;
+  }
+  .confirm-detail b { color: var(--yellow); }
+
+  .confirm-note {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  .confirm-note b { color: var(--yellow); }
+
+  .confirm-buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  .confirm-buttons button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.25s;
+    border: none;
+  }
+
+  .btn-cancel {
+    background: #2a2a2a;
+    color: #ccc;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+  }
+  .btn-cancel:hover { background: #3a3a3a; color: #fff; }
+
+  .btn-confirm {
+    background: var(--yellow);
+    color: #000;
+  }
+  .btn-confirm:hover {
+    box-shadow: 0 0 30px rgba(255,212,0,0.8);
+    transform: translateY(-2px);
+  }
+
   @media (max-width: 700px) {
     header { padding: 16px 20px; }
     nav a, nav button.navlink { margin-left: 14px; font-size: 13px; }
     .rank-card { padding: 22px; }
     .rank-head { flex-direction: column; align-items: flex-start; }
     .contact-panel { max-width: 100%; }
+    .confirm-buttons { flex-direction: column; }
   }
 </style>
 </head>
@@ -739,10 +847,36 @@
   </div>
 
   <button class="send-btn" id="sendBtn" disabled>
-    <span>Открыть Discord</span>
+    <span>Купить ранг</span>
   </button>
   <div class="send-hint" id="sendHint">Выбери человека и ранг</div>
 </aside>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ===== -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🛒</div>
+    <h3>Подтверждение покупки</h3>
+    <p>Вы точно хотите купить данный ранг?</p>
+
+    <div class="confirm-detail" id="confirmDetail">
+      Ранг: <b>—</b><br>
+      Цена: <b>—</b><br>
+      Продавец: <b>—</b>
+    </div>
+
+    <p class="confirm-note">
+      Если да — нажмите <b>«Купить»</b>. Вас перекинет в чат с продавцом в Discord.
+      Там вам нужно только нажать <b>Ctrl + V</b> и отправить сообщение — продавец поймёт,
+      что вы хотите купить, и оформит вашу покупку.
+    </p>
+
+    <div class="confirm-buttons">
+      <button class="btn-cancel" id="cancelBuy">Отмена</button>
+      <button class="btn-confirm" id="confirmBuy">Купить</button>
+    </div>
+  </div>
+</div>
 
 <script>
   /* Появление карточек */
@@ -820,8 +954,37 @@
     }
   }
 
-  /* Открытие Discord в браузере + копирование сообщения */
-  sendBtn.addEventListener('click', () => {
+  /* ===== МОДАЛЬНОЕ ОКНО ===== */
+  const confirmOverlay = document.getElementById('confirmOverlay');
+  const confirmDetail = document.getElementById('confirmDetail');
+  const cancelBuy = document.getElementById('cancelBuy');
+  const confirmBuy = document.getElementById('confirmBuy');
+
+  function openConfirm() {
+    if (!selectedUser || !selectedRank) return;
+    confirmDetail.innerHTML = `
+      Ранг: <b>${selectedRank.rank} РАНГ</b><br>
+      Цена: <b>${selectedRank.price}</b><br>
+      Продавец: <b>${selectedUser.name}</b>
+    `;
+    confirmOverlay.classList.add('open');
+  }
+
+  function closeConfirm() {
+    confirmOverlay.classList.remove('open');
+  }
+
+  sendBtn.addEventListener('click', openConfirm);
+  cancelBuy.addEventListener('click', closeConfirm);
+  confirmOverlay.addEventListener('click', (e) => {
+    if (e.target === confirmOverlay) closeConfirm();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeConfirm();
+  });
+
+  /* ===== ПОДТВЕРЖДЕНИЕ → ОТКРЫТИЕ DISCORD ===== */
+  confirmBuy.addEventListener('click', () => {
     if (!selectedUser || !selectedRank) return;
 
     const message = `Привет, ${selectedUser.name}! Хочу купить ${selectedRank.rank} ранг в семье Boss Squad за ${selectedRank.price}.`;
@@ -838,13 +1001,14 @@
       document.body.removeChild(ta);
     }
 
-    // Открываем чат в браузере (веб-версия Discord)
-    // https://discord.com/users/<id> — открывает профиль; для чата нужен ID пользователя (число).
-    // Так как у нас только username roma09421, открываем поиск/профиль.
-    const webUrl = `https://discord.com/users/roma09421`;
-    window.open(webUrl, '_blank', 'noopener');
+    // Открываем Discord в браузере
+    window.open('https://discord.com/users/roma09421', '_blank', 'noopener');
 
-    sendHint.textContent = '✅ Discord открыт в браузере. Сообщение скопировано — вставь (Ctrl+V) и нажми «Отправить»!';
+    // Закрываем окно и панель, показываем инструкцию
+    closeConfirm();
+    closePanel();
+
+    sendHint.innerHTML = '✅ Discord открыт. Нажми <b style="color:var(--yellow)">Ctrl+V</b> в чате и отправь сообщение — продавец поймёт, что ты хочешь купить!';
   });
 </script>
 
